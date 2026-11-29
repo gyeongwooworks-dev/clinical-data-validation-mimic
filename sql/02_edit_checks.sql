@@ -17,3 +17,10 @@ SELECT COUNT(*)                     AS n_rows,
        COUNT(*) - COUNT(DISTINCT stay_id)          AS n_duplicates
 FROM icustays;
 -- Result: 140 rows, 140 unique stay_id, 0 duplicates -> PASS
+
+
+-- TMP-01. dischtime must not precede admittime  [ALCOA+: Contemporaneous]
+SELECT COUNT(*) AS n_violations
+FROM admissions
+WHERE dischtime < admittime ;
+-- Result: 0 violations -> PASS (rows with NULL dischtime are not evaluated here; see CMP-01)
