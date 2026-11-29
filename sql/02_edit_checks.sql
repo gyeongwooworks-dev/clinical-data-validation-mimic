@@ -24,3 +24,10 @@ SELECT COUNT(*) AS n_violations
 FROM admissions
 WHERE dischtime < admittime ;
 -- Result: 0 violations -> PASS (rows with NULL dischtime are not evaluated here; see CMP-01)
+
+
+-- TMP-02. ICU outtime must not precede intime  [ALCOA+: Contemporaneous]
+SELECT COUNT(*) AS n_violations
+FROM icustays
+WHERE outtime < intime ;
+-- Result: 0 violations -> PASS (rows with NULL outtime are not evaluated here; see CMP-01)
