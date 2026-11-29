@@ -8,3 +8,12 @@ SELECT COUNT(*)                     AS n_rows,
        COUNT(*) - COUNT(DISTINCT hadm_id)          AS n_duplicates
 FROM admissions;
 -- Result: 275 rows, 275 unique hadm_id, 0 duplicates -> PASS
+
+
+
+-- UNI-02. stay_id must be unique in icustays  [ALCOA+: Consistent]
+SELECT COUNT(*)                     AS n_rows,
+       COUNT(DISTINCT stay_id)     AS n_unique_stay,
+       COUNT(*) - COUNT(DISTINCT stay_id)          AS n_duplicates
+FROM icustays;
+-- Result: 140 rows, 140 unique stay_id, 0 duplicates -> PASS
