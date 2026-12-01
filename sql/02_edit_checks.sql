@@ -42,8 +42,13 @@ WHERE p.subject_id IS NULL;
 -- Result: 0 violations -> PASS (all 275 admissions link to a patient)
 
 
-
-
+-- REF-02. Every ICU stay must belong to an admission in admissions  [ALCOA+: Attributable]
+SELECT COUNT(*) AS n_violations
+FROM icustays AS i
+LEFT JOIN admissions AS a
+ON i.hadm_id = a.hadm_id
+WHERE a.hadm_id IS NULL;
+-- Result: 0 violations -> PASS (all 140 ICU stays link to an admission)
 
 
 
