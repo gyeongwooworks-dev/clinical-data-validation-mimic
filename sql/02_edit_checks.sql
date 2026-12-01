@@ -31,3 +31,36 @@ SELECT COUNT(*) AS n_violations
 FROM icustays
 WHERE outtime < intime ;
 -- Result: 0 violations -> PASS (rows with NULL outtime are not evaluated here; see CMP-01)
+
+
+-- REF-01. Every admission must belong to a patient in patients  [ALCOA+: Attributable]
+SELECT COUNT(*) AS n_violations
+FROM admissions AS a
+LEFT JOIN patients AS p
+ON a.subject_id = p.subject_id
+WHERE p.subject_id IS NULL;
+-- Result: 0 violations -> PASS (all 275 admissions link to a patient)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
