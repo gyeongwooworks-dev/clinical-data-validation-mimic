@@ -50,18 +50,28 @@ ON i.hadm_id = a.hadm_id
 WHERE a.hadm_id IS NULL;
 -- Result: 0 violations -> PASS (all 140 ICU stays link to an admission)
 
+-- TMP-03. ICU stay must fall within its hospital admission  [ALCOA+: Consistent]
+SELECT COUNT(*) AS n_violations
+FROM icustays AS i
+LEFT JOIN admissions AS a
+       ON i.hadm_id = a.hadm_id
+WHERE i.intime < a.admittime
+   OR i.outtime > a.dischtime;
+-- Result: 24 violations (2 ICU admissions before hospital admission, 22 ICU discharges after hospital discharge)
+-- Most differences are minutes to a few hours, consistent with ADT vs bedside recording differences.
+-- 3 records exceed 24 hours (2 with discharge time recorded as 00:00) -> flagged for review, not deleted.
 
-
-
-
-
-
-
-
-
-
-
-
+-- TMP-03 drill-down: list violating ICU stays with the size of each gap
+SELECT i.subject_id, i.hadm_id, i.stay_id,
+       a.admittime, i.intime, i.outtime, a.dischtime,
+       a.admittime - i.intime  AS gap_before_admit,
+       i.outtime   - a.dischtime AS gap_after_disch
+FROM icustays AS i
+LEFT JOIN admissions AS a
+       ON i.hadm_id = a.hadm_id
+WHERE i.intime < a.admittime
+   OR i.outtime > a.dischtime
+ORDER BY gap_after_disch DESC;
 
 
 
