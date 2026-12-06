@@ -74,7 +74,20 @@ WHERE i.intime < a.admittime
 ORDER BY gap_after_disch DESC;
 
 
+-- CON-01. hospital_expire_flag must agree with deathtime  [ALCOA+: Consistent]
+SELECT COUNT(*) AS n_violations
+FROM admissions
+WHERE ( hospital_expire_flag = 1 AND deathtime IS NULL)
+   OR ( hospital_expire_flag = 0 AND deathtime IS NOT NULL);
+-- Result: 0 violations -> PASS (15 in-hospital deaths all have deathtime; 260 survivors have none)
+-- Note: these 15 admissions must be excluded from the 30-day readmission cohort.
 
+-- CON-01 drill-down: cross-tabulation of flag vs deathtime presence
+SELECT hospital_expire_flag,
+       deathtime IS NULL AS deathtime_missing,
+       COUNT(*) AS n
+FROM admissions
+GROUP BY hospital_expire_flag, deathtime_missing;
 
 
 
