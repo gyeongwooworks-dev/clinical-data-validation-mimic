@@ -45,10 +45,26 @@ WHERE hospital_expire_flag = 0
 ORDER BY subject_id, dischtime;
 -- Result: 260 admissions (275 total - 15 in-hospital deaths) -> analysis cohort
 
-
-
-
-
+-- C-04. 30-day readmission rate among admissions discharged alive
+WITH adm_next AS (
+    SELECT subject_id, hadm_id, admittime, dischtime, hospital_expire_flag,
+           LEAD(admittime) OVER (PARTITION BY subject_id ORDER BY admittime) AS next_admittime
+    FROM admissions
+),
+cohort AS (
+    SELECT subject_id, hadm_id, dischtime, next_admittime,
+       date_diff('day', dischtime, next_admittime) AS days_to_next,
+       CASE WHEN date_diff('day', dischtime, next_admittime) <= 30 THEN 1 ELSE 0 END AS readmit_30d
+FROM adm_next
+WHERE hospital_expire_flag = 0
+)
+SELECT COUNT(*)          AS n_index_admissions,
+       SUM(readmit_30d)  AS n_readmitted_30d,
+       AVG(readmit_30d)  AS readmission_rate
+FROM cohort;
+-- Result: 260 index admissions, 53 readmitted within 30 days -> 30-day readmission rate 20.4%
+-- Caveats: ICU-only demo sample (100 patients); admissions concentrated in a few patients;
+--          includes 0-day "readmissions" that may be transfers (see C-05 sensitivity analysis).
 
 
 
