@@ -31,3 +31,45 @@ FROM adm_next
 ORDER BY subject_id, dischtime;
 -- Result: e.g. patient 10000032 -> 50, 26, 11 days, NULL (matches manual check)
 -- Note: some next admissions start 0 days after discharge (same minute) -> likely transfers, review in C-04.
+
+-- C-03. Exclude in-hospital deaths (they cannot be readmitted)
+WITH adm_next AS (
+    SELECT subject_id, hadm_id, admittime, dischtime, hospital_expire_flag,
+           LEAD(admittime) OVER (PARTITION BY subject_id ORDER BY admittime) AS next_admittime
+    FROM admissions
+)
+SELECT subject_id, hadm_id, dischtime, next_admittime,
+       date_diff('day', dischtime, next_admittime) AS days_to_next
+FROM adm_next
+WHERE hospital_expire_flag = 0
+ORDER BY subject_id, dischtime;
+-- Result: 260 admissions (275 total - 15 in-hospital deaths) -> analysis cohort
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
