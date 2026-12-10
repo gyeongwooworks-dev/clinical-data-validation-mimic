@@ -18,3 +18,16 @@ SELECT COUNT(*)                          AS n_rows,
 FROM adm_next;
 -- Result: 275 rows, 100 NULL next_admittime (= 100 patients' last admissions) -> PASS
 -- 175 admissions have a subsequent admission and are candidates for readmission.
+
+-- C-02. Days from discharge to next admission
+WITH adm_next AS (
+    SELECT subject_id, hadm_id, admittime, dischtime,
+       LEAD(admittime) OVER (PARTITION BY subject_id ORDER BY admittime) AS next_admittime
+	FROM admissions
+)
+SELECT subject_id, hadm_id, dischtime, next_admittime,
+       date_diff('day', dischtime, next_admittime) AS days_to_next
+FROM adm_next
+ORDER BY subject_id, dischtime;
+-- Result: e.g. patient 10000032 -> 50, 26, 11 days, NULL (matches manual check)
+-- Note: some next admissions start 0 days after discharge (same minute) -> likely transfers, review in C-04.
