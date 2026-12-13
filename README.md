@@ -35,6 +35,10 @@ sql/
 ├── 01_profile.sql            # Table sizes, date range, admissions per patient
 ├── 02_edit_checks.sql        # 10 data-validation checks mapped to ALCOA+
 └── 03_cohort_readmission.sql # 30-day readmission cohort and sensitivity analysis
+reports/
+├── admissions_per_patient.csv        # Output of 01_profile.sql Q3
+├── edit_check_drilldown_tmp03.csv    # 24 ICU stays flagged by TMP-03
+└── readmission_summary.csv           # Output of C-05 (primary and sensitivity rates)
 ```
 
 ---
