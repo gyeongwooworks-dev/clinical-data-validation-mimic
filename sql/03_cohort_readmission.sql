@@ -67,8 +67,28 @@ FROM cohort;
 --          includes 0-day "readmissions" that may be transfers (see C-05 sensitivity analysis).
 
 
-
-
+-- C-05. Sensitivity analysis: exclude 0-day "readmissions" (possible transfers)
+WITH adm_next AS (
+    SELECT subject_id, hadm_id, admittime, dischtime, hospital_expire_flag,
+           LEAD(admittime) OVER (PARTITION BY subject_id ORDER BY admittime) AS next_admittime
+    FROM admissions
+),
+cohort AS (
+    SELECT subject_id, hadm_id, dischtime, next_admittime,
+           date_diff('day', dischtime, next_admittime) AS days_to_next,
+           CASE WHEN date_diff('day', dischtime, next_admittime) <= 30 THEN 1 ELSE 0 END AS readmit_30d,
+           CASE WHEN date_diff('day', dischtime, next_admittime) BETWEEN 1 AND 30 THEN 1 ELSE 0 END AS readmit_30d_excl_0
+    FROM adm_next
+    WHERE hospital_expire_flag = 0
+)
+SELECT COUNT(*)                                AS n_index_admissions,
+       SUM(readmit_30d)                        AS n_readmit_30d,
+       SUM(readmit_30d_excl_0)                 AS n_readmit_30d_excl_0,
+       ROUND(100 * AVG(readmit_30d), 1)        AS pct_readmit_30d,
+       ROUND(100 * AVG(readmit_30d_excl_0), 1) AS pct_readmit_30d_excl_0
+FROM cohort;
+-- Result: 53 -> 50 readmissions (3 same-day); 20.4% -> 19.2%
+-- Interpretation: the rate is robust to excluding possible same-day transfers (1.2 percentage-point change).
 
 
 
